@@ -15,6 +15,16 @@ exactly two points: approving the spec, and approving the merge.
 
 - **7 hard gates**: spec review, owner spec approval, freeze,
   restate-and-go, completion review, acceptance, owner merge approval
+- **Hard round caps, capped exceptions**: spec review 1 round, completion
+  review 2 rounds; owner-granted exception rounds at most 2 per ticket
+  across both phases — beyond that: cut-scope merge, close unmerged, or park
+- **Bound, guaranteed review delivery**: a report counts only when
+  machine-bound to its dispatch (slug / freeze hash / issue id / tip
+  hash); the dispatch guard watches until the report lands, unsticking
+  or re-dispatching a stalled reviewer automatically
+- **Counterexample-tested criteria**: every acceptance criterion ships a
+  deliberately wrong variant that must fail it, and the evidence list is
+  frozen with the spec — both enforced by the checklist lint
 - **Three lanes**: full flow for features, a 5-step lane for delivered
   bugs (triage, assess, fix, test, retro), a micro lane for small safe changes
 - **Templates included**: spec, acceptance checklist, brief, decision

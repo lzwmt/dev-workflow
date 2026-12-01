@@ -14,7 +14,16 @@ The workflow is prompt-driven. The agent does the work with its native tools
 1. **Spec review** — After writing the spec + checklist (templates/spec.md,
    templates/checklist.md), have a *different* context review them
    adversarially (see adapters/reviewer/). Owner approval does not replace
-   this review.
+   this review. The spec review covers exactly two things: the **data
+   contract** (interfaces, fields, states, receipt semantics) and the
+   **acceptance matrix** (every criterion falsifiable, anchors complete).
+   Implementation detail is reviewed once, at completion review. The lint
+   (`scripts/checklist-lint.py --spec`) enforces the matrix mechanically:
+   every criterion carries a **counterexample** — a deliberately wrong
+   variant — plus the assertion that the variant fails the criterion; and
+   the **evidence list is frozen with the spec** (`EVIDENCE.md`, one entry
+   per criterion: artifact kind + location). A criterion without a
+   counterexample, or without a frozen evidence entry, does not ship.
 2. **Owner approval** — Present a one-page decision page
    (templates/decision.md): what changes for the user, scope, risks, cost.
    No issue, no code before approval. Record the approval verbatim.
@@ -24,11 +33,24 @@ The workflow is prompt-driven. The agent does the work with its native tools
 4. **Restate-and-go** — The executor first writes a restatement: goal,
    files it will touch, files it will not touch, how each checklist item
    will be verified, and any conflict with the brief. No code until the
-   coordinator confirms there is no material divergence.
+   coordinator confirms there is no material divergence. Every fix brief
+   must **declare whether a restatement is required** ("restatement:
+   required / not required") — a fix brief without the declaration is
+   refused at dispatch. When a round declares no restatement, the
+   restatement check is skipped for that round; and once the round's
+   RESULT has landed, restatement follow-ups stop — a landed conclusion
+   is never chased by a stale restatement check.
 5. **Completion review** — When implementation is done, a different context
    reviews the diff against the frozen checklist. Findings must quote the
-   code they cite. Fix + re-review: max 2 rounds for simple changes,
-   max 3 for large/security changes, then stop and escalate to the owner.
+   code they cite. **Round caps are hard: spec review 1 round, completion
+   review 2 rounds.** The final-round brief must require the reviewer to
+   attach a complete, executable fix plan if they still reject. Past the
+   cap, the coordinator does not ask round by round: it packages status +
+   gap list + the reviewer's fix plan into one owner decision. An owner
+   may grant **exception rounds — at most 2 per ticket, counted across
+   both the spec and completion phases together**. From the third
+   exception request on, there is no further fix round: the only options
+   are merge with a cut scope, close without merging, or park the ticket.
 6. **Acceptance** — Run every checklist item exactly as written and record
    command + exit code + evidence path in ACCEPT.md. Any FAIL stops the
    pipeline. Existence checks only count for file items; behaviour items
@@ -53,6 +75,40 @@ preflight (project's own checks must exit 0) -> brief
 (templates/brief.md) -> Gate 4 -> implement in a git worktree ->
 coordinator verifies from disk, not from the executor's report ->
 Gate 5 -> Gate 6 -> Gate 7 -> delivery report (templates/delivery-report.md)
+
+## Review dispatch: binding and delivery
+
+A review only counts when it is **machine-bound to its dispatch** and
+**actually delivered**. Four binding tokens, any one of which binds a
+report to the dispatch that ordered it: the ticket **slug**, a **freeze
+hash** from the package's FREEZE.md, the **issue id**, or the **tip hash**
+(full hash, or a short hash of 7+ characters delimited by non-hex
+characters). At dispatch time the coordinator extracts the issue id and
+tip from the brief and registers them with the dispatch record, so the
+binding never depends on how the reviewer happens to title the report.
+A report that matches no token is not a delivered report, whatever its
+content says.
+
+Delivery is a two-stage guarantee, not a single hand-off:
+
+- **Pickup** — the reviewer has taken the job (dispatch record + thread
+  activity within the grace window).
+- **Landing** — every expected report file has landed and passed the
+  binding check. The dispatch guard keeps watching until landing or the
+  delivery deadline; "accepted" is never reported as "delivered".
+
+When an expected report is missing, the machinery escalates on its own:
+a reviewer stuck waiting for input is unstuck once; a reviewer who never
+started, or who is still stalled after the unstick, is re-dispatched
+once for that reviewer only (the other reviewer's landed report is never
+disturbed). A stall watcher periodically reads the reviewers' actual
+thread states — working, idle, waiting-for-input — so a silent stall is
+named with the reviewer and the state, not inferred from missing files.
+
+**Single review is the default.** Two reviewers are used only when the
+change touches data or backend contracts: data migration, persistent
+storage shape, server-side contracts, delete/merge semantics. The
+dispatch brief states the grading and its basis.
 
 ## Bug-fix entry (delivered behaviour is broken)
 
@@ -79,6 +135,7 @@ post-deploy probe.
 Everything lives in `docs/` unless the project already has a docs home:
 
 - `SPEC.md`, `CHECKLIST.md` — spec and acceptance checklist
+- `EVIDENCE.md` — the evidence list frozen with the spec (Gate 1)
 - `SPEC-REVIEW.md` — Gate 1 review report
 - `DECISION.md` — Gate 2 decision page + verbatim approval record
 - `frozen/` — Gate 3 freeze package (FREEZE.md + frozen copies)
