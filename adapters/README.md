@@ -21,3 +21,14 @@ Default: `single` — the current agent, in a git worktree.
 Alternatives: an external agent CLI, or a multi-agent session manager.
 Contract: input = brief + frozen package; output = commits + RESULT.md;
 must restate and wait for go before writing code.
+Session-manager executors: some agent TUIs never register a name with
+the session manager, so the pane's agent name stays empty. Release
+routing must not hard-stop on that: when the name is empty, synthesize
+`<engine>-<slug>` and route delivery by engine prefix, exactly as for a
+registered agent.
+Delivery verification: when confirming a prompt actually landed in the
+executor's input (e.g. by reading the pane screen), accept either
+marker — the restatement file (`RESTATED`) or the release note
+(`RELEASE-R`). A release prompt references the release note, not the
+restatement, so checking for `RESTATED` alone false-rejects every
+release.
