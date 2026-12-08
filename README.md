@@ -16,6 +16,7 @@
 - **模板齐全**：规格、验收清单、简报、决策页、审查简报、交付报告，开箱即填
 - **零依赖可跑**：不需要任何外部服务；两个小脚本只做对账——冻结哈希防偷改规格，清单校验防空清单
 - **不挑 agent**：Claude Code、Codex、Cursor、pi 等能读 SKILL.md 的 agent 都能用
+- **完工信号不靠运气**：电平触发＋事件账本待确认＋快照快报，执行者完工十几秒内就能被发现，没人接手会一直提醒（见 [references/watching.md](references/watching.md)）
 - **可选扩展**：审查、账本、执行三处都是接口，想要双审、GitHub Issues、Linear、多 agent 并行再接 adapter
 
 ## 安装

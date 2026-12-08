@@ -17,3 +17,8 @@ Enable per project when the risk justifies it:
 - **Acceptance cap** — max 3 full acceptance re-runs; afterwards only
   unrelated pre-existing items may be batch-disposed with written
   reasons; a real defect in this change stops and goes to the owner.
+- **Watching** — completion/blocked signals that arrive in seconds and
+  don't get lost: snapshot manifest with flash report first,
+  level-triggered detection, event ledger with acknowledgement,
+  blindness alarms by duration. See [watching.md](watching.md) /
+  [watching.en.md](watching.en.md).

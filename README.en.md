@@ -33,6 +33,11 @@ exactly two points: approving the spec, and approving the merge.
   hash so specs cannot be silently edited, and a checklist lint so
   checklists cannot be empty theatre
 - **Agent-agnostic**: works with any agent that can read a SKILL.md
+- **Completion signals don't rely on luck**: level-triggered watching,
+  an event ledger pending acknowledgement, and snapshot flash reports —
+  a finished executor is noticed within seconds, and unclaimed events
+  keep reminding until picked up (see
+  [references/watching.en.md](references/watching.en.md))
 - **Optional adapters**: reviewer / tracker / executor are interfaces;
   add dual review, GitHub Issues, Linear, or multi-agent execution later
 
