@@ -37,6 +37,8 @@ git clone https://github.com/lzwmt/dev-workflow ~/.claude/skills/dev-workflow
 
 > 用 dev-workflow 给这个项目加登录功能
 
+两个入口指令（`skills/` 下的薄入口技能）：新需求用 `dev-new`（走主线全流程），修 bug 用 `dev-bug`（走 bug-fix 五步）。
+
 详见 [examples/mini-project/](examples/mini-project/)：一个小功能从规格到合并的完整样例。
 
 ## 目录

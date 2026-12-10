@@ -62,6 +62,8 @@ git clone https://github.com/lzwmt/dev-workflow ~/.claude/skills/dev-workflow
 Copy `config.example.yaml` to `config.yaml` in your project. Defaults
 (single agent, local markdown tracker, fresh-context review) work as-is.
 
+Two entry commands (thin entry skills under `skills/`): `dev-new` for new work (full mainline), `dev-bug` for bug fixes (five-step bug-fix track).
+
 ## Example
 
 See [examples/mini-project/](examples/mini-project/) for one small
