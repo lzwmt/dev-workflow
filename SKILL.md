@@ -48,6 +48,9 @@ The workflow is prompt-driven. The agent does the work with its native tools
    to the dispatched brief copy; the executor carries that appendix
    section into the restatement verbatim, alongside the difference
    body. Never shrink the anchor set to make the check pass.
+   Restatement applies to development work only: review dispatches
+   (spec review, completion review, confirmation review) never
+   restate — the reviewer starts reviewing immediately.
 5. **Completion review** — When implementation is done, a different context
    reviews the diff against the frozen checklist. Findings must quote the
    code they cite. **Round caps are hard: spec review 1 round, completion
