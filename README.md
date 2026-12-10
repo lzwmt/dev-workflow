@@ -20,6 +20,7 @@
 - **协调者直达通信**：派单登记协调者坐标，复述/完工/报告落盘信号双投协调者本人，不靠第三方中转唤醒；投递失败立即报警
 - **审查运行器可选**：可见窗口或无头运行同一审查契约，完成只认报告落盘；模型默认用审查工具自己的默认模型，可按轮指定并留痕；复核命令一律套超时
 - **脚本随技能分发**：派单/送审/合并脚本路径相对化、副本同步可校验；合并支持任意仓库的通用模式；协调者在目标机本机时走本机模式，不绕 SSH 跳自己
+- **复述锚点附录**：派单时由检查脚本生成锚点附录随简报下发，复述逐字带入附录节，差异正文只讲疑问——机检要查的词先摆在明处，不再误报
 - **可选扩展**：审查、账本、执行三处都是接口，想要双审、GitHub Issues、Linear、多 agent 并行再接 adapter
 
 ## 安装
@@ -45,7 +46,7 @@ git clone https://github.com/lzwmt/dev-workflow ~/.claude/skills/dev-workflow
 
 - `SKILL.md` — 核心流程（给 agent 读）
 - `templates/` — 核心 6 个模板；`templates-optional/` — 其余场景模板清单
-- `scripts/` — freeze-pkg、checklist-lint
+- `scripts/` — freeze-pkg、checklist-lint、restate-check
 - `adapters/` — reviewer / tracker / executor 三个扩展接口
 - `references/` — 可选门禁细则
 

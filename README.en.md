@@ -50,6 +50,10 @@ exactly two points: approving the spec, and approving the merge.
   paths relative to themselves and sync byte-identically; merge has a
   generic mode for any repository, and a local mode when the coordinator
   already runs on the target machine instead of SSH-hopping to itself
+- **Restatement anchor appendix**: dispatch generates an anchor appendix
+  from the brief with the check script and ships it with the brief; the
+  restatement carries it verbatim while the body covers only divergences
+  — the words the machine check looks for are visible up front
 - **Optional adapters**: reviewer / tracker / executor are interfaces;
   add dual review, GitHub Issues, Linear, or multi-agent execution later
 

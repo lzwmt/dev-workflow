@@ -39,7 +39,15 @@ The workflow is prompt-driven. The agent does the work with its native tools
    refused at dispatch. When a round declares no restatement, the
    restatement check is skipped for that round; and once the round's
    RESULT has landed, restatement follow-ups stop — a landed conclusion
-   is never chased by a stale restatement check.
+   is never chased by a stale restatement check. The restatement is a
+   difference handshake (only divergences, questions, conflicts — no
+   full re-read of the brief), so the anchors a machine check will
+   look for must be visible up front: at dispatch, generate an anchor
+   appendix from the brief (`scripts/restate-check.py --brief BRIEF.md
+   --emit-anchors`, same extraction logic as the check) and append it
+   to the dispatched brief copy; the executor carries that appendix
+   section into the restatement verbatim, alongside the difference
+   body. Never shrink the anchor set to make the check pass.
 5. **Completion review** — When implementation is done, a different context
    reviews the diff against the frozen checklist. Findings must quote the
    code they cite. **Round caps are hard: spec review 1 round, completion
