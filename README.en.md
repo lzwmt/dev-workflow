@@ -38,6 +38,18 @@ exactly two points: approving the spec, and approving the merge.
   a finished executor is noticed within seconds, and unclaimed events
   keep reminding until picked up (see
   [references/watching.en.md](references/watching.en.md))
+- **Coordinator direct signalling**: dispatch records the coordinator's
+  coordinates; restate/done/report-landed signals are dual-delivered to
+  the coordinator itself, never relayed through a third party, and a
+  failed delivery alarms instead of vanishing
+- **Review runner choice**: visible pane or headless, same review
+  contract; completion means the report file landed. The review model
+  defaults to the tool's own default and can be named per round, with
+  switches recorded; verification commands always run under a timeout
+- **Scripts ship with the skill**: dispatch/review/merge scripts resolve
+  paths relative to themselves and sync byte-identically; merge has a
+  generic mode for any repository, and a local mode when the coordinator
+  already runs on the target machine instead of SSH-hopping to itself
 - **Optional adapters**: reviewer / tracker / executor are interfaces;
   add dual review, GitHub Issues, Linear, or multi-agent execution later
 

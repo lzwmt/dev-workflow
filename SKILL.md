@@ -110,6 +110,75 @@ change touches data or backend contracts: data migration, persistent
 storage shape, server-side contracts, delete/merge semantics. The
 dispatch brief states the grading and its basis.
 
+## Coordinator direct signalling (no relay dependency)
+
+Whoever coordinates gets the signals directly; the flow must not assume a
+third party relays briefs and wake-ups between agents.
+
+- **Register the coordinator's coordinates at dispatch**: a chat id when the
+  coordinator is a chat session, or session/workspace/pane/agent name when
+  the coordinator is itself an agent in a terminal multiplexer. No
+  coordinates, no dispatch — same hard gate as the owner-report channel.
+- **Dual-deliver every stage signal** (restated / done / blocked / error,
+  and review-report landing): to the owner channel *and* straight to the
+  coordinator's coordinates — e.g. a one-line prompt into the coordinator's
+  pane carrying slug + stage + landed file path. The coordinator then
+  verifies from disk before acting.
+- **Files are the fallback signal**: agents without a messaging channel
+  signal by landing RESTATED/RESULT/report files; the watcher detects the
+  landing and dual-delivers. A failed delivery (pane gone, agent not
+  registered) alarms immediately — never silently dropped.
+- **Prove the loop before dispatch**: the coordinator sends itself a probe
+  signal and checks the receipt lands before the first dispatch.
+
+## Review runner: visible or headless, same contract
+
+The skill fixes the review contract — fresh session, read-only, report on
+disk, hard round caps — not the window it runs in.
+
+- Runner selection by environment, e.g. `REVIEW_RUNNER=visible|headless|auto`
+  (default `auto`): auto uses a visible terminal-multiplexer pane when one
+  is available and falls back to headless without error; an explicitly
+  requested visible runner that is unavailable stops and reports — never
+  silently downgrade and call it visible review.
+- Visible runner: fresh pane per review (name carries slug + round),
+  never reusing the coordinator's or executor's session.
+- Headless runner: one-shot CLI invocation, stdin closed, brief fed from
+  a file. This is the default landing spot where no multiplexer exists.
+- **Completion means the report file landed** (size floor + verdict line),
+  never the pane's done/idle status, which misreports in practice.
+- **Model**: default to the review tool's own default model; a brief may
+  name a specific model for that round only. Record the actual runner and
+  actual model in the dispatch record and the report header. If a named
+  model is rate-limited, stop and let the coordinator choose; any model
+  switch is recorded in the report header.
+- **Command timeout discipline**: every reviewer verification command runs
+  under an outer timeout (e.g. `timeout 120`; widen for long suites and
+  note it in the report). Tests of timeout/sleep behaviour must set an
+  explicit small timeout value — never rely on the tested script's
+  default, or the reviewer sleeps for the full default.
+
+## Scripts ship with the skill; local and remote modes
+
+Dispatch, review-submission, and merge scripts are part of the skill
+package, with paths resolved relative to the script's own directory — the
+coordinator can run them on whichever machine it sits on, not only on one
+designated host. A sync step keeps distributed copies byte-identical to
+the canonical ones and can verify that read-only (`--check`); a missing
+dependency fails loudly by name instead of falling back silently.
+
+- **Generic merge**: merging works for any repository, not only
+  pre-registered projects — repo, base branch, and test command are
+  parameters; missing parameters stop before any command runs. The merge
+  script validates state, cherry-picks, runs the full suite, and rolls
+  the base branch back on any failure.
+- **Local mode**: when the coordinator already runs on the target machine,
+  dispatch and merge execute locally instead of hopping over SSH to
+  itself. Detection is explicit (hostname match or an override variable),
+  the chosen mode is printed as its own line, and remote-mode output is
+  otherwise byte-identical. Registration records carry the same fields in
+  both modes, coordinator coordinates included.
+
 ## Bug-fix entry (delivered behaviour is broken)
 
 triage (real bug / not a bug / need info / escalate to full flow) ->
