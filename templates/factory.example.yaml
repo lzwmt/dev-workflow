@@ -1,0 +1,141 @@
+name: my-factory
+schemaVersion: "1"
+workers:
+  - id: coordinator
+    role: "协调者：定方案、交活、验收"
+    model: "按你的主力模型填"
+    limits: "对外发布/花钱/合并/push 逐项等 owner 点头"
+  - id: executor
+    role: "默认执行者：写代码"
+    model: "按你的执行模型填"
+    limits: "付费模型先经 owner 同意"
+  - id: reviewer
+    role: "规格审与完工审"
+    model: "与作者不同的模型或会话"
+    limits: "规格审 1 轮/完工审 2 轮硬顶、作者不等于审查员"
+secrets: []
+triggers:
+  - name: completion-watch
+    kind: hook
+    delivery: "完工信号路由回派单对话"
+  - name: fallback-cron
+    kind: cron
+    delivery: "名义时点提前 20 分钟唤醒核查"
+stages:
+  - id: grill
+    name: "需求 Grill"
+    inputs: "用户提出的想法或待澄清问题"
+    outputs: "已问清的差异与仍待拍板的点"
+    gate: "未知项已问完，可以写规格"
+    script: manual
+    next: to-spec
+  - id: to-spec
+    name: "写规格与验收清单"
+    inputs: "Grill 结清的需求"
+    outputs: "SPEC.md 与 CHECKLIST.md"
+    gate: "规格与清单逐条可证伪"
+    script: manual
+    next: spec-review
+  - id: spec-review
+    name: "规格审查"
+    inputs: "SPEC.md 与 CHECKLIST.md"
+    outputs: "规格审查报告"
+    gate: "审查通过，没有未处理的阻断"
+    script: manual
+    next: owner-approve
+  - id: owner-approve
+    name: "Owner 批准"
+    inputs: "一页决策页与规格审查结论"
+    outputs: "Owner 批准原文"
+    gate: "Owner 明确批准后才许建单与冻结"
+    script: owner
+    next: linear
+  - id: linear
+    name: "建单"
+    inputs: "已批准的规格与清单"
+    outputs: "工单号"
+    gate: "工单已建立并回填单号"
+    script: manual
+    next: freeze
+  - id: freeze
+    name: "冻结规格"
+    inputs: "已批准的 SPEC.md 与 CHECKLIST.md"
+    outputs: "冻结包与哈希"
+    gate: "冻结哈希已记下，之后改文须重冻"
+    script: manual
+    next: preflight
+  - id: preflight
+    name: "预检"
+    inputs: "冻结包与目标仓"
+    outputs: "预检通过记录"
+    gate: "项目自身检查退出码为 0"
+    script: manual
+    next: dispatch
+  - id: dispatch
+    name: "派单"
+    inputs: "冻结包与预检结果"
+    outputs: "执行简报与 worktree"
+    gate: "简报已送达执行者"
+    script: manual
+    next: restate-release
+  - id: restate-release
+    name: "复述与放行"
+    inputs: "执行者的开工复述"
+    outputs: "放行令"
+    gate: "协调者确认无实质偏差后放行"
+    script: manual
+    next: coordinator-verify
+  - id: coordinator-verify
+    name: "协调者复核"
+    inputs: "分支 diff 与 RESULT"
+    outputs: "复核结论"
+    gate: "协调者从磁盘复核通过"
+    script: manual
+    next: impl-review
+  - id: impl-review
+    name: "完工审查"
+    inputs: "实现 diff 与冻结清单"
+    outputs: "完工审查报告"
+    gate: "审查通过，发现已引用到代码"
+    script: manual
+    next: accept-verify
+  - id: accept-verify
+    name: "accept 支撑核验"
+    inputs: "完工审查通过的分支与验收支撑命令"
+    outputs: "支撑核验结果"
+    gate: "accept 支撑子命令无 FAIL"
+    script: manual
+    next: merge
+  - id: merge
+    name: "合并"
+    inputs: "审查通过的分支"
+    outputs: "合并记录"
+    gate: "Owner 批准合并后才合并，不擅自 push"
+    script: manual
+    next: delivery
+  - id: delivery
+    name: "交付报告"
+    inputs: "合并结果与验收证据"
+    outputs: "交付报告与本单记分"
+    gate: "交付报告写完并完成本单记分"
+    script: manual
+    next: end
+scoring:
+  ledger_path: "~/.devflow-scores/scores.jsonl"
+  required_fields:
+    - slug
+    - issue
+    - date
+    - executor
+    - model
+    - spec_rounds
+    - impl_rounds
+    - blockers_total
+    - rework_rounds
+    - duration_min
+    - merged
+  optional_fields:
+    - merge_sha
+    - notes
+    - benchmark
+    - supersedes

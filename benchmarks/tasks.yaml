@@ -1,0 +1,16 @@
+tasks:
+  - id: fix-failing-module
+    title: "修一个带失败测试的小模块"
+    setup_cmd: "python3 -c 'from pathlib import Path; d = Path(\"benchmarks/fixtures/fix_failing_module\"); d.mkdir(parents=True, exist_ok=True); (d / \"calc.py\").write_text(\"def add(a, b):\\n    return a - b\\n\", encoding=\"utf-8\"); (d / \"test_calc.py\").write_text(\"import unittest\\nfrom calc import add\\n\\nclass TestCalc(unittest.TestCase):\\n    def test_add(self):\\n        self.assertEqual(add(2, 3), 5)\\n        self.assertEqual(add(-1, 1), 0)\\n\", encoding=\"utf-8\")'"
+    verify_cmd: "python3 -B -m unittest discover -s benchmarks/fixtures/fix_failing_module -p \"test_*.py\""
+    timeout_min: 10
+  - id: add-script-flag
+    title: "给脚本加一个参数"
+    setup_cmd: "python3 -c 'from pathlib import Path; d = Path(\"benchmarks/fixtures/add_script_flag\"); d.mkdir(parents=True, exist_ok=True); (d / \"greet.py\").write_text(\"import sys\\nargs = sys.argv[1:]\\nname = args[0] if args else \\\"world\\\"\\nprint(\\\"hello \\\" + name)\\n\", encoding=\"utf-8\")'"
+    verify_cmd: "python3 -c 'import subprocess, sys; p1 = subprocess.run([sys.executable, \"benchmarks/fixtures/add_script_flag/greet.py\", \"--upper\", \"alice\"], capture_output=True, text=True); p2 = subprocess.run([sys.executable, \"benchmarks/fixtures/add_script_flag/greet.py\", \"alice\"], capture_output=True, text=True); assert p1.returncode == 0 and p1.stdout.strip() == \"HELLO ALICE\", (p1.returncode, p1.stdout, p1.stderr); assert p2.returncode == 0 and p2.stdout.strip() == \"hello alice\", (p2.returncode, p2.stdout, p2.stderr)'"
+    timeout_min: 5
+  - id: validator-negatives
+    title: "写一个带负例的校验器"
+    setup_cmd: "python3 -c 'from pathlib import Path; d = Path(\"benchmarks/fixtures/validator_negatives\"); d.mkdir(parents=True, exist_ok=True); (d / \"good.yaml\").write_text(\"name: demo\\nversion: \\\"1\\\"\\n\", encoding=\"utf-8\"); (d / \"bad.yaml\").write_text(\"name: \\\"\\\"\\nversion: \\\"2\\\"\\n\", encoding=\"utf-8\"); (d / \"validate.py\").write_text(\"import sys\\nprint(\\\"OK\\\")\\n\", encoding=\"utf-8\")'"
+    verify_cmd: "python3 -c 'import subprocess, sys; ok = subprocess.run([sys.executable, \"benchmarks/fixtures/validator_negatives/validate.py\", \"benchmarks/fixtures/validator_negatives/good.yaml\"], capture_output=True, text=True); bad = subprocess.run([sys.executable, \"benchmarks/fixtures/validator_negatives/validate.py\", \"benchmarks/fixtures/validator_negatives/bad.yaml\"], capture_output=True, text=True); assert ok.returncode == 0, (ok.returncode, ok.stdout, ok.stderr); assert bad.returncode != 0 and \"FAIL\" in (bad.stdout + bad.stderr), (bad.returncode, bad.stdout, bad.stderr)'"
+    timeout_min: 5

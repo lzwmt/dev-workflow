@@ -22,3 +22,7 @@ Enable per project when the risk justifies it:
   level-triggered detection, event ledger with acknowledgement,
   blindness alarms by duration. See [watching.md](watching.md) /
   [watching.en.md](watching.en.md).
+- **Factory registry & per-ticket scoring** — one machine-readable
+  registry for workers, triggers and the 14 stage gates; an append-only
+  score ledger per delivered ticket; red/green benchmark tasks for
+  replayable model comparison. See [factory-registry.md](factory-registry.md).
