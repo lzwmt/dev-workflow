@@ -22,6 +22,7 @@
 - **脚本随技能分发**：派单/送审/合并脚本路径相对化、副本同步可校验；合并支持任意仓库的通用模式；协调者在目标机本机时走本机模式，不绕 SSH 跳自己
 - **复述锚点附录**：派单时由检查脚本生成锚点附录随简报下发，复述逐字带入附录节，差异正文只讲疑问——机检要查的词先摆在明处，不再误报
 - **工厂登记表与每单记分**：一张机读总表登记谁干活、14 道门怎么交接，每单交付记分落账（一次通过率、平均轮次、按执行者/模型分组），基准任务红绿验收可重放对比（见 [references/factory-registry.md](references/factory-registry.md)）
+- **探索通道**：方向未定、须先看方案再拍板时，协调者并行派多个 worker 出方案（agy /swarm、Claude Code、pi 任选，协议与 agent 解耦），产出排名+推荐+三类标记的决策材料，不合并、选定后回主线（见 [references/exploration-channel.md](references/exploration-channel.md)）
 - **可选扩展**：审查、账本、执行三处都是接口，想要双审、GitHub Issues、Linear、多 agent 并行再接 adapter
 
 ## 安装

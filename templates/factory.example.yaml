@@ -13,6 +13,10 @@ workers:
     role: "规格审与完工审"
     model: "与作者不同的模型或会话"
     limits: "规格审 1 轮/完工审 2 轮硬顶、作者不等于审查员"
+  - id: explorer-coordinator
+    role: "探索通道协调者：并行派 worker 出方案（agy /swarm、Claude Code Agent、pi pi-subagents 任选）"
+    model: "按 worker 档定（worker 默认协调者模型）"
+    limits: "≤4 worker+1 verifier；开跑前报额度与时限等 owner 点头；产出不合并、不 push"
 secrets: []
 triggers:
   - name: completion-watch

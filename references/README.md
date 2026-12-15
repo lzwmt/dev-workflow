@@ -26,3 +26,6 @@ Enable per project when the risk justifies it:
   registry for workers, triggers and the 14 stage gates; an append-only
   score ledger per delivered ticket; red/green benchmark tasks for
   replayable model comparison. See [factory-registry.md](factory-registry.md).
+- **Exploration channel** — direction undecided? Parallel workers
+  produce options first, decision second; agent-agnostic protocol with
+  measured adapter comparison. See [exploration-channel.md](exploration-channel.md).

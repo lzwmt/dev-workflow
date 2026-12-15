@@ -210,6 +210,26 @@ If the real diff exceeds the criteria, run the skipped gates afterwards.
 Never shrink: coordinator's own verification, scripted merge record,
 post-deploy probe.
 
+## Exploration channel (direction not decided yet)
+
+When you need to see options before you can decide — instead of deciding
+before you build — do not write a spec yet. Admitted only if the work splits
+into >= 3 independent options/prototypes or parallel scouting angles;
+settled specs, data/contract changes, and bug fixes never enter here.
+The protocol is agent-agnostic: any coordinator with parallel subagents
+(agy built-in `/swarm`, Claude Code Agent tool, pi pi-subagents) spawns
+<= 4 workers + 1 verifier from one brief with timebox, quota ceiling, and
+isolation clauses (isolated worktree, never touch production or the owner's
+open editor/browser, offscreen verification). Output lands in `explore/`:
+one artefact + `RESULT-<name>.md` per option and an `EXPLORE.md` with
+ranking, recommendation, and three markers (decisions made for the owner /
+confirm or strike / not specified yet). Exploration output is decision
+material only — no merge, no push; once the owner picks, carry EXPLORE.md
+back into grill -> spec and redo production work under the full gates.
+Report expected quota and timebox before starting. Full protocol, measured
+adapter comparison, and brief template: `references/exploration-channel.md`,
+`templates/explore-brief.md`.
+
 ## Artefacts (fixed list — do not invent more)
 
 Everything lives in `docs/` unless the project already has a docs home:
